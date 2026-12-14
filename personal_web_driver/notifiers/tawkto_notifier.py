@@ -5,6 +5,7 @@ from selenium.common.exceptions import NoSuchElementException
 from .abstract_notifier import AbstractNotifier
 from personal_web_driver.driver import Driver
 from personal_web_driver.logger import LoggerDecoratorWebDriver
+from personal_web_driver.getters.button import ButtonGetter
 
 
 class TawkToNotifier(AbstractNotifier):
@@ -17,15 +18,26 @@ class TawkToNotifier(AbstractNotifier):
         to_raise=True,
     )
     def connect(self, driver: Driver):
-        input_id = driver.get_element_by_id(value="email")
+        input_id = driver.get_element_by_id(value="sip-email")
         driver.fill_input(element=input_id, value=os.getenv("UID"))
         driver.sleep_rand(2, 5)
 
-        input_pwd = driver.get_element_by_id(value="password")
+        button_change_auth_method = driver.get_element_by_xpath(
+            getter=ButtonGetter,
+            method="contains",
+            attribute="text",
+            value="Use a password instead")
+        driver.click(element=button_change_auth_method, sleep_time=3)
+
+        input_pwd = driver.get_element_by_id(value="sip-password")
         driver.fill_input(element=input_pwd, value=os.getenv("UPWD"))
         driver.sleep_rand(2, 5)
 
-        button_sign_in = driver.get_element_by_id(value="submit-login")
+        button_sign_in = driver.get_element_by_xpath(
+            getter=ButtonGetter,
+            method="contains",
+            attribute="text",
+            value="Log in")
         driver.click(element=button_sign_in, sleep_time=10)
 
         self.__close_ad_popup_if_exists(driver)
